@@ -1,137 +1,188 @@
 package device
 
+import "fmt"
+import "strconv"
 
 type LatestNatsMessage struct {
-    Subject string
-    Data    string
+	Subject string
+	Data    string
 }
 
-templ LatestNatsMessages(messages []LatestNatsMessage ) {
-    <div id=logmessages >        
-        <code>
-            for _, msg := range messages {
-             { msg.Data } <br>             
-            }
-        </code>
-    </div>
-   
-}
-
-templ listCSVdata(unit Unit) {
-    {{  lines, err := unit.readCSV() }}
-
-     if err != nil {
-        <div class="table-wrapper" id="unit_table">
-            <div class="error">Failed to read CSV data: { err.Error() }</div>    
-        </div>
-     else 
-        <div class="table-wrapper" id="unit_table">
-            <table>
-                <thead>
-                    <tr>
-                        <th>rowdaten</th>
-                        // <th>F1</th>
-                        // <th>F2</th>
-                        // <th>Y1</th>
-                        // <th>Y2</th>
-                        // <th>Zeitstempel der Messung</th>
-                    </tr>
-                </thead>
-                <tbody>
-                for _, line := range lines {
-                    <tr id="messwerte">
-                        <td>{line}</td>
-                        // <td id="f1">0.00</td>
-                        // <td id="f2">0.00</td>
-                        // <td id="y1">0.00</td>
-                        // <td id="y2">0.00</td>
-                        // <td id="timestamp">-</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-
-    }
-}
-
-templ BaseHtml(content templ.Component) {
-    <!DOCTYPE html>
-<html lang="de">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/style.css">
-	<title>FlashApple Edge</title>
-</head>
-<body>
-    <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"></script>
-
-    @content
-
-    </body>
-    </html>
-}
-
-templ ButtonGrid() {
-    <div class="button-grid">		
-		<a href="/unit" type="button">Details</a>
-        <a href="/metrics" type="button">Metrics</a>
-		<button type="button" onclick="location.reload()">Refresh</button>		
+templ LatestNatsMessages(messages []LatestNatsMessage) {
+	<div id="logmessages">
+		<code>
+			for _, msg := range messages {
+				{ msg.Data }
+				<br/>
+			}
+		</code>
 	</div>
 }
 
-templ IndexContent() {
-    @ButtonGrid()
-    @IndexPanel()
-    @Messages()
-
-}
-
-templ IndexPanel() {
-          <div class="panel" >
-			<h1 id="mu">FlashApple Edge</h1>
-			<p>Inbetriebname und Überwachung der lokalen FruitGuard Sensoren</p>
-
-			<div class="table-wrapper">
-				<table>
-					<thead>
-						<tr>
-							<th>Raum</th>
-							<th>F1</th>
-                            <th>F2</th>
-                            <th>Y1</th>
-                            <th>Y2</th>
-							<th>Letzte Messung</th>
-							<th>Kommunikation</th>
-						</tr>
-					</thead>
-					<tbody id="indextable">
-                        
-						<tr id="messwerte" data-on:click="window.location.href = 'unit.html'">
-                            
-                            <td id="raum">R01</td>
-							<td id="f1">0.00</td>
-							<td id="f2">0.00</td>
-							<td id="y1">0.00</td>
-							<td id="y2">0.00</td>
-							<td id="ts">-</td>
-                            <td id="com">COM11 #34</td>                            
-                            
-						</tr>
-					</tbody>
-				</table>
-			</div>
+templ listCSVdata(unit Unit) {
+	{{ lines, err := unit.readCSV() }}
+	if err != nil {
+		<div class="table-wrapper" id="unit_table">
+			<div class="error">Failed to read CSV data: { err.Error() }</div>
 		</div>
-        <br>
+		else 
+		<div class="table-wrapper" id="unit_table">
+			<table>
+				<thead>
+					<tr>
+						<th>rowdaten</th>
+						// <th>F1</th>
+						// <th>F2</th>
+						// <th>Y1</th>
+						// <th>Y2</th>
+						// <th>Zeitstempel der Messung</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, line := range lines {
+						<tr id="messwerte">
+							<td>{ line }</td>
+							// <td id="f1">0.00</td>
+							// <td id="f2">0.00</td>
+							// <td id="y1">0.00</td>
+							// <td id="y2">0.00</td>
+							// <td id="timestamp">-</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
 }
 
+templ BaseHtml(content templ.Component) {
+	<!DOCTYPE html>
+	<html lang="de">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<link rel="stylesheet" href="/static/style.css"/>
+			<title>FlashApple Edge</title>
+		</head>
+		<body>
+			<script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"></script>
+			@content
+		</body>
+	</html>
+}
+
+templ ButtonGrid() {
+	<div class="button-grid">		
+		<a href="/metrics" type="button">Metrics</a>
+		<button type="button" onclick="location.reload()">Refresh</button>
+	</div>
+}
+
+templ IndexContent(ds State) {
+	@ButtonGrid()
+	@IndexPanel(ds)
+	@Messages()
+}
+
+templ IndexPanel(ds State) {
+	<div class="panel">
+		<h1 id="mu">FlashApple Edge</h1>
+		<p>Inbetriebname und Überwachung der lokalen FruitGuard Sensoren</p>
+		<div class="table-wrapper">
+			<table>
+				<thead>
+					<tr>
+						<th>Raum</th>
+						<th>F1</th>
+						<th>F2</th>
+						<th>Y1</th>
+						<th>Y2</th>
+						<th>Letzte Messung</th>
+						<th>Kommunikation</th>
+					</tr>
+				</thead>
+				<tbody id="indextable">
+					for l, line := range ds.Cfg.Lines {
+						@cfgLine(l, line, ds)
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<br/>
+}
+
+templ cfgLine(l int, line Line, ds State) {
+	for i := 0; i < line.IdCount; i++ {
+		{{
+			f1 := ds.Units[l][i].Reg.Mess.F1
+			f2 := ds.Units[l][i].Reg.Mess.F2
+			y1 := float64(ds.Units[l][i].Reg.Mess.Y1) / 10
+			y2 := float64(ds.Units[l][i].Reg.Mess.Y2) / 10
+			ts := ds.Units[l][i].Reg.Mess.TimeStamp.Format("01-02 15:04:05")
+			linkstr := "window.location.href = 'unit?line=" + strconv.Itoa(l) + "&unit=" + strconv.Itoa(i) + "'"
+		}}
+		<tr id="messwerte" data-on:click={ linkstr }>
+			<td id="raum">{ line.Ort }</td>
+			<td id="f1">{ f1 }</td>
+			<td id="f2">{ f2 }</td>
+			<td id="y1">{ y1 }</td>
+			<td id="y2">{ y2 }</td>
+			<td id="ts">{ ts }</td>
+			<td id="com">{ line.Url }#{ line.Id[i] }</td>
+		</tr>
+	}
+}
 
 templ Messages() {
-     <div class="panel" data-effect="@get('/messages')">
-            <h3>Meldungen</h3>
-            <code id="logmessages">
-                ...status messages will appear here...
-            </code>
-        </div>
+	<div class="panel" data-effect="@get('/messages')">
+		<h3>Meldungen</h3>
+		<code id="logmessages">
+			...status messages will appear here...
+		</code>
+	</div>
+}
+
+templ UnitPage(ds State, line int, unit int, prevHref string, nextHref string) {
+	@UnitNavigation(prevHref, nextHref)
+	<div class="panel" data-effect={ fmt.Sprintf("@get('/api/unit?line=%d&unit=%d')", line, unit) }>
+		<h1 id="mu">FlashApple Edge</h1>
+		<p>Übersicht der Messwert Betriebsdaten (Linie { line + 1 }, Unit ID { ds.Cfg.Lines[line].Id[unit] })</p>
+		@UnitDetails()
+	</div>
+    @Messages()
+}
+
+templ UnitNavigation(prevHref string, nextHref string) {
+	<div class="button-grid">
+		<a href="/" type="button">Startseite</a>
+		<button type="button" onclick="location.reload()">Refresh</button>
+		<a href={ prevHref } type="button">Zurück</a>
+		<a href={ nextHref } type="button">Vor</a>
+	</div>
+}
+
+templ UnitDetails() {
+	<div class="table-wrapper" id="unit_table">
+		<table>
+			<thead>
+				<tr>
+					<th>F1</th>
+					<th>F2</th>
+					<th>Y1</th>
+					<th>Y2</th>
+					<th>Zeitstempel der Messung</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr id="messwerte">
+					<td id="f1">0.00</td>
+					<td id="f2">0.00</td>
+					<td id="y1">0.00</td>
+					<td id="y2">0.00</td>
+					<td id="timestamp">-</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
 }
