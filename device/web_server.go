@@ -24,8 +24,8 @@ func RunWebServer(ds State, errCh chan error, httpStarted chan bool) {
 		errCh <- fmt.Errorf("Error creating sub filesystem: %v\n", err)
 		return
 	}
-	staticFS := http.FileServer(http.FS(webFS))
-	mux.Handle("/static", staticFS)
+	staticFS := http.StripPrefix("/static/", http.FileServer(http.FS(webFS)))
+	mux.Handle("/static/", staticFS)
 
 	mux.Handle("/", templ.Handler(BaseHtml(IndexContent())))
 
