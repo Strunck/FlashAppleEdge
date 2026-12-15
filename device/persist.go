@@ -32,7 +32,7 @@ func (s *State) intiFiles(folderName string) (err error) {
 			fileName := fmt.Sprintf("fruitguard_%s_ID%02d.csv", line.Ort, id)
 			filePath := filepath.Join(folderName, fileName)
 
-			s.Units[l][i].f, err = os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+			s.Units[l][i].f, err = os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_RDWR, 0644)
 			if err != nil {
 				return fmt.Errorf("intiFiles: failed to open CSV file %s: %v", filePath, err)
 			}
@@ -65,7 +65,7 @@ func (s *State) intiFiles(folderName string) (err error) {
 		}
 
 		filePath := filepath.Join(folderName, name)
-		file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_RDWR, 0644)
 		if err != nil {
 			return fmt.Errorf("intiFiles: failed to open CSV file %s: %v", filePath, err)
 		}
