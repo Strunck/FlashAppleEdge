@@ -67,7 +67,7 @@ type Register struct {
 func (m *Messung) Read(cl modbus.Client) (err error) {
 	results, err := cl.ReadHoldingRegisters(10, 12)
 	if err != nil {
-		return fmt.Errorf("failed to read holding registers 10-21: %w", err)
+		return fmt.Errorf("failed to read holding Messung Register 10-21: %w", err)
 	}
 	// Parse results into the Messung struct fieldsModus F-Messung
 	m.Flags = binary.BigEndian.Uint16(results[0:2])
@@ -117,7 +117,7 @@ func (m Messung) printCSV() string {
 func (e *Einstellungen) Read(client modbus.Client) (err error) {
 	results, err := client.ReadHoldingRegisters(200, 12)
 	if err != nil {
-		return fmt.Errorf("failed to read holding registers 200-211: %w", err)
+		return fmt.Errorf("failed to read Einstellungen holding registers 200-211: %w", err)
 	}
 	e.ModusF = binary.BigEndian.Uint16(results[0:2])
 	e.IntervallF = binary.BigEndian.Uint16(results[2:4])
