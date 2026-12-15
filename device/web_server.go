@@ -6,24 +6,28 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+
+	"github.com/a-h/templ"
 )
 
 const port = ":8099"
 
-//go:embed static/*.html static/style.css
+//go:embed static/*
 var content embed.FS
 
 func RunWebServer(ds State, errCh chan error, httpStarted chan bool) {
+
+	mux := http.NewServeMux()
 
 	webFS, err := fs.Sub(content, "static")
 	if err != nil {
 		errCh <- fmt.Errorf("Error creating sub filesystem: %v\n", err)
 		return
 	}
-
-	mux := http.NewServeMux()
 	staticFS := http.FileServer(http.FS(webFS))
-	mux.Handle("/", staticFS)
+	mux.Handle("/static", staticFS)
+
+	mux.Handle("/", templ.Handler(BaseHtml(IndexContent())))
 
 	mux.Handle("/metrics", ds.Metrics.MetricsHandler())
 
@@ -33,6 +37,8 @@ func RunWebServer(ds State, errCh chan error, httpStarted chan bool) {
 
 	mux.Handle("/api", HandleAPI(ds))
 	mux.Handle("/api/config", HandleGetConfig(ds))
+	mux.Handle("/api/trigger", HandleTrigger(ds))
+	mux.Handle("/api/unit", HandleUnitCSV(ds))
 
 	listener, err := net.Listen("tcp", port)
 	if err != nil {
