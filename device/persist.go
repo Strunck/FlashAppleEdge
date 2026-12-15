@@ -3,6 +3,7 @@
 package device
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -82,6 +83,26 @@ func (u Unit) writeLineInCSV() (err error) {
 		return fmt.Errorf("writeCSV: failed to write to CSV file: %v", err)
 	}
 	return nil
+}
+
+func (u Unit) readCSV() (lines []string, err error) {
+	if u.f == nil {
+		return nil, fmt.Errorf("readCSV: file is not open")
+	}
+
+	// Setze den Dateizeiger auf den Anfang der Datei
+	if _, err := u.f.Seek(0, 0); err != nil {
+		return nil, fmt.Errorf("readCSV: failed to seek to beginning of file: %v", err)
+	}
+
+	scanner := bufio.NewScanner(u.f)
+	for scanner.Scan() {
+		lines = append(lines, scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, fmt.Errorf("readCSV: failed to read CSV file: %v", err)
+	}
+	return lines, nil
 }
 
 func (s *State) CloseAllFiles() (err error) {
