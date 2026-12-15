@@ -34,7 +34,6 @@ func RunWebServer(ds State, errCh chan error, httpStarted chan bool) {
 	mux.Handle("/metrics", ds.Metrics.MetricsHandler())
 
 	//  -- Datastar endpoints
-	mux.Handle("/indextbl", HandleIndexTbl(ds))
 	mux.Handle("/messages", HandleLogMsg(ds))
 
 	mux.Handle("/api", HandleAPI(ds))
