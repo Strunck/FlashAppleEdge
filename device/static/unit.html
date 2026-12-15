@@ -7,8 +7,9 @@
 	<title>FlashApple Edge</title>
 </head>
 <body>
-    <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.3/bundles/datastar.js"></script>
-	<div class="container">
+    <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"></script>
+	
+	<div class="container" data-effect="@get('/api/unit?line=0&unit=0')">
 
 	<div class="button-grid">
 		<a href="index.html" type="button">Startseite</a>		
@@ -22,13 +23,13 @@
 			<p>Übersicht der Messwert Betriebsdaten</p>
 
 			<div class="button-grid">
-				<button type="button">Autogain</button>
-				<button type="button">F-Messung</button>
-				<button type="button">Y-Messung</button>
-				<button type="button">Werkseinstellung</button>
+				<button type="button" data-on:click="@get('/api/trigger?trig=Autogain&line=0&unit=0')">Autogain</button>
+				<button type="button" data-on:click="@get('/api/trigger?trig=F_Messung&line=0&unit=0')">F-Messung</button>
+				<button type="button" data-on:click="@get('/api/trigger?trig=Y_Messung&line=0&unit=0')">Y-Messung</button>
+				<button type="button" data-on:click="@get('/api/trigger?trig=Reset&line=0&unit=0')">Werkseinstellung</button>
 			</div>
 
-			<div class="table-wrapper">
+			<div class="table-wrapper" id="unit_table">
 				<table>
 					<thead>
 						<tr>
