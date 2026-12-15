@@ -1,6 +1,7 @@
 package device
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/nats-io/nats.go"
@@ -64,20 +65,31 @@ func HandleUnitCSV(ds State) http.Handler {
 		linestr := r.URL.Query().Get("line")
 		l, errMsg, ok := validateParamLine(linestr, ds.Cfg)
 		if !ok {
-			http.Error(w, errMsg, http.StatusBadRequest)
+			if err := patchUnitTableError(sse, errMsg); err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+			}
 			return
 		}
 		unitstr := r.URL.Query().Get("unit")
 		u, errMsg, ok := validateParamUnit(unitstr, ds.Cfg, l)
 		if !ok {
-			http.Error(w, errMsg, http.StatusBadRequest)
+			if err := patchUnitTableError(sse, errMsg); err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+			}
 			return
 		}
 
 		err := sse.PatchElementTempl(listCSVdata(ds.Units[l][u]))
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			if patchErr := patchUnitTableError(sse, err.Error()); patchErr != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+			}
 			return
 		}
 	})
+}
+
+func patchUnitTableError(sse *datastar.ServerSentEventGenerator, msg string) error {
+	html := fmt.Sprintf(`<div class="table-wrapper" id="unit_table"><div class="error">%s</div></div>`, msg)
+	return sse.PatchElements(html)
 }
