@@ -100,3 +100,28 @@ func loadIndexTbl(ds State) string {
 	//fmt.Println("HandleIndexTbl", html)
 	return html
 }
+
+func HandleUnitCSV(ds State) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		sse := datastar.NewSSE(w, r)
+
+		linestr := r.URL.Query().Get("line")
+		l, errMsg, ok := validateParamLine(linestr, ds.Cfg)
+		if !ok {
+			http.Error(w, errMsg, http.StatusBadRequest)
+			return
+		}
+		unitstr := r.URL.Query().Get("unit")
+		u, errMsg, ok := validateParamUnit(unitstr, ds.Cfg, l)
+		if !ok {
+			http.Error(w, errMsg, http.StatusBadRequest)
+			return
+		}
+
+		err := sse.PatchElementTempl(listCSVdata(ds.Units[l][u]))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	})
+}
