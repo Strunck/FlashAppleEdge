@@ -98,18 +98,21 @@ func validateParamLine(linestr string, cfg Config) (line int, errMsg string, ok 
 }
 
 func validateParamUnit(unitstr string, cfg Config, lc int) (unit int, errMsg string, ok bool) {
+	ok = true
 	if unitstr == "" {
 		errMsg += "unit parameter is required"
 		ok = false
 	} else {
 		var err error
 		unit, err = strconv.Atoi(unitstr)
-		if err == nil && ok {
+		if err == nil {
 			if unit < 0 || unit >= cfg.Lines[lc].IdCount {
-				errMsg += fmt.Sprintf("unit parameter is out of range, must be between 0 and %d - ", cfg.Count-1)
+				errMsg += fmt.Sprintf("unit parameter is out of range, must be between 0 and %d - ", cfg.Lines[lc].IdCount-1)
+				ok = false
 			}
 		} else {
 			errMsg += "unit parameter must be a number - "
+			ok = false
 		}
 	}
 	return unit, errMsg, ok
