@@ -21,32 +21,23 @@ templ LatestNatsMessages(messages []LatestNatsMessage) {
 
 templ listCSVdata(unit Unit) {
 	{{ lines, err := unit.readCSV() }}
+	<div><code>{unit.f.Name() } len(lines): { len(lines) }</code></div>
 	if err != nil {
 		<div class="table-wrapper" id="unit_table">
 			<div class="error">Failed to read CSV data: { err.Error() }</div>
 		</div>
-		else 
+	} else {
 		<div class="table-wrapper" id="unit_table">
 			<table>
 				<thead>
 					<tr>
 						<th>rowdaten</th>
-						// <th>F1</th>
-						// <th>F2</th>
-						// <th>Y1</th>
-						// <th>Y2</th>
-						// <th>Zeitstempel der Messung</th>
 					</tr>
 				</thead>
 				<tbody>
 					for _, line := range lines {
 						<tr id="messwerte">
-							<td>{ line }</td>
-							// <td id="f1">0.00</td>
-							// <td id="f2">0.00</td>
-							// <td id="y1">0.00</td>
-							// <td id="y2">0.00</td>
-							// <td id="timestamp">-</td>
+							<td><code>{ line }</code></td>
 						</tr>
 					}
 				</tbody>
@@ -72,7 +63,7 @@ templ BaseHtml(content templ.Component) {
 }
 
 templ ButtonGrid() {
-	<div class="button-grid">		
+	<div class="button-grid">
 		<a href="/metrics" type="button">Metrics</a>
 		<button type="button" onclick="location.reload()">Refresh</button>
 	</div>
@@ -146,11 +137,12 @@ templ Messages() {
 templ UnitPage(ds State, line int, unit int, prevHref string, nextHref string) {
 	@UnitNavigation(prevHref, nextHref)
 	<div class="panel" data-effect={ fmt.Sprintf("@get('/api/unit?line=%d&unit=%d')", line, unit) }>
-		<h1 id="mu">FlashApple Edge</h1>
+		<h1 id="mu">FlashApple Edge {ds.Cfg.Lines[line].Ort}</h1>
 		<p>Übersicht der Messwert Betriebsdaten (Linie { line + 1 }, Unit ID { ds.Cfg.Lines[line].Id[unit] })</p>
-		@UnitDetails()
+		// @UnitDetails()
+		@listCSVdata(ds.Units[line][unit])
 	</div>
-    @Messages()
+	@Messages()
 }
 
 templ UnitNavigation(prevHref string, nextHref string) {
@@ -162,27 +154,3 @@ templ UnitNavigation(prevHref string, nextHref string) {
 	</div>
 }
 
-templ UnitDetails() {
-	<div class="table-wrapper" id="unit_table">
-		<table>
-			<thead>
-				<tr>
-					<th>F1</th>
-					<th>F2</th>
-					<th>Y1</th>
-					<th>Y2</th>
-					<th>Zeitstempel der Messung</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr id="messwerte">
-					<td id="f1">0.00</td>
-					<td id="f2">0.00</td>
-					<td id="y1">0.00</td>
-					<td id="y2">0.00</td>
-					<td id="timestamp">-</td>
-				</tr>
-			</tbody>
-		</table>
-	</div>
-}
