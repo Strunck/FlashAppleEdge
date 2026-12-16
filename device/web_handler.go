@@ -65,6 +65,7 @@ func HandleUnitCSV(ds State) http.Handler {
 		linestr := r.URL.Query().Get("line")
 		l, errMsg, ok := validateParamLine(linestr, ds.Cfg)
 		if !ok {
+			fmt.Println("Invalid line parameter", errMsg)
 			if err := patchUnitTableError(sse, errMsg); err != nil {
 				http.Error(w, err.Error(), http.StatusBadRequest)
 			}
@@ -73,16 +74,22 @@ func HandleUnitCSV(ds State) http.Handler {
 		unitstr := r.URL.Query().Get("unit")
 		u, errMsg, ok := validateParamUnit(unitstr, ds.Cfg, l)
 		if !ok {
+			fmt.Println("Invalid unit parameter", errMsg)
 			if err := patchUnitTableError(sse, errMsg); err != nil {
 				http.Error(w, err.Error(), http.StatusBadRequest)
 			}
 			return
 		}
 
-		err := sse.PatchElementTempl(listCSVdata(ds.Units[l][u]))
+		err := sse.PatchElementTempl(listCSVdataAsArray(ds.Units[l][u]))
 		if err != nil {
+			fmt.Println("PatchElementTempl failed")
+			fmt.Println(err)
 			if patchErr := patchUnitTableError(sse, err.Error()); patchErr != nil {
+				fmt.Println("PatchElementTempl failed")
+				fmt.Println(err.Error())
 				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
 			}
 			return
 		}
@@ -91,6 +98,7 @@ func HandleUnitCSV(ds State) http.Handler {
 
 func patchUnitTableError(sse *datastar.ServerSentEventGenerator, msg string) error {
 	fmt.Println(msg)
+	msg = msg + "patchUnitTableError called"
 	html := fmt.Sprintf(`<div class="table-wrapper" id="unit_table"><div class="error">%s</div></div>`, msg)
 	return sse.PatchElements(html)
 }

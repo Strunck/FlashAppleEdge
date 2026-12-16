@@ -80,6 +80,7 @@ func validateParams(cfg Config, line, unit, trig string) (ok bool, l int, u int,
 }
 
 func validateParamLine(linestr string, cfg Config) (line int, errMsg string, ok bool) {
+	ok = true
 	if linestr == "" {
 		errMsg += "line parameter is required - "
 		ok = false

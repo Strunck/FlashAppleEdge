@@ -57,32 +57,32 @@ templ listCSVdataAsArray(unit Unit) {
 	}
 }
 
-templ listCSVdata(unit Unit) {
-	{{ lines, err := unit.readCSV() }}
-	<div><code>{ unit.f.Name() } len(lines): { len(lines) }</code></div>
-	if err != nil {
-		<div class="table-wrapper" id="unit_table">
-			<div class="error">Failed to read CSV data: { err.Error() }</div>
-		</div>
-	} else {
-		<div class="table-wrapper" id="unit_table">
-			<table>
-				<thead>
-					<tr>
-						<th>rowdaten</th>
-					</tr>
-				</thead>
-				<tbody>
-					for i, _ := range lines {
-						<tr id="messwerte">
-							<td><code>{ lines[i] }</code></td>
-						</tr>
-					}
-				</tbody>
-			</table>
-		</div>
-	}
-}
+// templ listCSVdata(unit Unit) {
+// 	{{ lines, err := unit.readCSV() }}
+// 	<div><code>{ unit.f.Name() } len(lines): { len(lines) }</code></div>
+// 	if err != nil {
+// 		<div class="table-wrapper" id="unit_table">
+// 			<div class="error">Failed to read CSV data: { err.Error() }</div>
+// 		</div>
+// 	} else {
+// 		<div class="table-wrapper" id="unit_table">
+// 			<table>
+// 				<thead>
+// 					<tr>
+// 						<th>rowdaten</th>
+// 					</tr>
+// 				</thead>
+// 				<tbody>
+// 					for i, _ := range lines {
+// 						<tr id="messwerte">
+// 							<td><code>{ lines[i] }</code></td>
+// 						</tr>
+// 					}
+// 				</tbody>
+// 			</table>
+// 		</div>
+// 	}
+// }
 
 templ BaseHtml(content templ.Component) {
 	<!DOCTYPE html>
