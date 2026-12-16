@@ -45,7 +45,7 @@ func (se *State) chanSubWrapper(subj string, nmsg chan *nats.Msg) (*nats.Subscri
 
 func (se *State) chanLatestMsg(ch chan *nats.Msg) (*nats.Subscription, error) {
 	topic := se.Cfg.Base + ".>"
-	fmt.Println("ChanLatestMsg called")
+	// fmt.Println("ChanLatestMsg called")
 
 	return se.NatsClient.ChanSubscribe(topic, ch)
 }
