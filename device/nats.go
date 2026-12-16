@@ -8,6 +8,8 @@ import (
 	"github.com/nats-io/nats.go"
 )
 
+const NatsTimeout = 8 * time.Second
+
 func (se *State) initNataSrv() (err error) {
 
 	// Create a new NATS server configuration
@@ -26,8 +28,8 @@ func (se *State) initNataSrv() (err error) {
 
 	se.NatsServer.Start()
 
-	if !se.NatsServer.ReadyForConnections(4 * time.Second) {
-		return fmt.Errorf("Nats Server konnte nicht nach 4 sek starten")
+	if !se.NatsServer.ReadyForConnections(NatsTimeout) {
+		return fmt.Errorf("Nats Server konnte nicht nach %v starten", NatsTimeout)
 	}
 	fmt.Printf("NATS server is ready for connections at %s:%d\n", opts.Host, Nats_port)
 
