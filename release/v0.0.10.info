@@ -1,7 +1,38 @@
-Version: 0.0.9
-Erstellt am Do 1. Okt 07:22:30 CEST 2026
+Version: 0.0.10
+Erstellt am Mi 16. Dez 17:29:37 CET 2026
 
 Git Log:
+beb2d6b Add Decisions Notes
+12b1942 Fix loading of csv Data
+155bd5d Send trigger recieved via nats
+cccf27e Add trigger controls and rearange
+71eed28 Read unit date into struct using readCSV
+d8a43c7 Adjust tabke height
+457e9c1 Longer Nats timeout
+7157843 Add Scrum
+cde8565 Fix showing csv as strings
+3ae4e96  Less Debug Message
+692b80b Show filename und line length
+0dcf0ba Chanfe fcsv file handle to read and write
+7387002 Work on CSV File loading
+5d59529 Index Table redered with templ so delete obsolete Handler
+8cd300e Add Unit Navigation
+ae752c2 fix validate Parameter
+0a196ec better Error message
+6873b3d Add skill datastar und templ
+958d7f7 Fix loading static files
+5a64797 add windows and aarch64 builds
+ed5e07e Ini File for dev tesing
+e464ffe Gepuhle
+21b347e Index Page with templ
+16ed417 Add HandleUnitCSV
+3256807 Add trigger API handler
+320c87f Add CSV Reader function
+213e3d3 Show Yield in Prozent
+a722658 Fix show TimeStamp
+47f8e48 fix poll wrote to copy of units[][]
+73ddd3e clean up main
+4f0db30 add git log to info file
 0fcc9df Build 0.0.9
 c46c1e4 move html, css to Gepuhle Ordner
 6412489 Add JSON api, and rename Registry to Reg
