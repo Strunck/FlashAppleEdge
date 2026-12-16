@@ -90,6 +90,7 @@ func HandleUnitCSV(ds State) http.Handler {
 }
 
 func patchUnitTableError(sse *datastar.ServerSentEventGenerator, msg string) error {
+	fmt.Println(msg)
 	html := fmt.Sprintf(`<div class="table-wrapper" id="unit_table"><div class="error">%s</div></div>`, msg)
 	return sse.PatchElements(html)
 }

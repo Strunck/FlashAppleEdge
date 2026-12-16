@@ -1,7 +1,9 @@
 package device
 
-import "fmt"
-import "strconv"
+import (
+	"strconv"
+	"fmt"
+)
 
 type LatestNatsMessage struct {
 	Subject string
@@ -35,9 +37,9 @@ templ listCSVdata(unit Unit) {
 					</tr>
 				</thead>
 				<tbody>
-					for _, line := range lines {
+					for i, _ := range lines {
 						<tr id="messwerte">
-							<td><code>{ line }</code></td>
+							<td><code>{ lines[i] }</code></td>
 						</tr>
 					}
 				</tbody>
@@ -135,11 +137,11 @@ templ Messages() {
 }
 
 templ UnitPage(ds State, line int, unit int, prevHref string, nextHref string) {
-	@UnitNavigation(prevHref, nextHref)
-	<div class="panel" data-effect={ fmt.Sprintf("@get('/api/unit?line=%d&unit=%d')", line, unit) }>
+	@UnitNavigation(prevHref, nextHref)	
+	<div class="panel" data-effect={ getApiUnit(line, unit) }>
 		<h1 id="mu">FlashApple Edge {ds.Cfg.Lines[line].Ort}</h1>
 		<p>Übersicht der Messwert Betriebsdaten (Linie { line + 1 }, Unit ID { ds.Cfg.Lines[line].Id[unit] })</p>
-		// @UnitDetails()
+		
 		@listCSVdata(ds.Units[line][unit])
 	</div>
 	@Messages()
@@ -154,3 +156,6 @@ templ UnitNavigation(prevHref string, nextHref string) {
 	</div>
 }
 
+func getApiUnit(line int, unit int) string {
+	return fmt.Sprintf("/api/unit?line=%d&unit=%d", line, unit)
+}
