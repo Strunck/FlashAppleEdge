@@ -8,12 +8,21 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 const (
 	// iso nach RFC3339
 	csvHeader = "iso;timestamp;F1;F2;Y1;Y2"
 )
+
+type CsvLine struct {
+	ts time.Time
+	F1 string
+	F2 string
+	Y1 string
+	Y2 string
+}
 
 // Dateinamen in der Form fruitguard_<ort>_ID<id>.csv , z.B fruitguard_R01_ID02.csv
 func (s *State) intiFiles(folderName string) (err error) {
@@ -101,6 +110,31 @@ func (u Unit) readCSV() (lines []string, err error) {
 	}
 	if err := scanner.Err(); err != nil {
 		return nil, fmt.Errorf("readCSV: failed to read CSV file: %v", err)
+	}
+	return lines, nil
+}
+
+func (u Unit) readCSVToArrayOfLines() (lines []CsvLine, err error) {
+	rawLines, err := u.readCSV()
+	if err != nil {
+		return nil, err
+	}
+	for _, rawLine := range rawLines[1:] { // skip header
+		parts := strings.Split(rawLine, ";")
+		if len(parts) != 6 {
+			continue
+		}
+		ts, err := time.Parse(time.RFC3339, parts[0])
+		if err != nil {
+			continue
+		}
+		lines = append(lines, CsvLine{
+			ts: ts,
+			F1: parts[2],
+			F2: parts[3],
+			Y1: parts[4],
+			Y2: parts[5],
+		})
 	}
 	return lines, nil
 }
