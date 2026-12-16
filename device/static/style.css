@@ -93,13 +93,14 @@ table {
 th,
 td {
     text-align: left;
-    padding: 14px 12px;			
+    padding: 4px 2px;
 }
 
 th {
     font-size: 14px;
     color: var(--text);
     background: var(--muted);
+    height: 24px;
 }
 
 tbody tr:last-child td {
