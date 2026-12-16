@@ -1,8 +1,9 @@
 package device
 
 import (
-	"strconv"
 	"fmt"
+	"strconv"
+	"time"
 )
 
 type LatestNatsMessage struct {
@@ -21,9 +22,44 @@ templ LatestNatsMessages(messages []LatestNatsMessage) {
 	</div>
 }
 
+templ listCSVdataAsArray(unit Unit) {
+	{{ lines, err := unit.readCSVToArrayOfLines() }}
+	<div><code>{ unit.f.Name() } len(lines): { len(lines) }</code></div>
+	if err != nil {
+		<div class="table-wrapper" id="unit_table">
+			<div class="error">Failed to read CSV data: { err.Error() }</div>
+		</div>
+	} else {
+		<div class="table-wrapper" id="unit_table">
+			<table>
+				<thead>
+					<tr>
+						<th>Messzeit</th>
+						<th>F1</th>
+						<th>F2</th>
+						<th>Y1</th>
+						<th>Y2</th>
+					</tr>
+				</thead>
+				<tbody>
+					for i, _ := range lines {
+						<tr id="messwerte">
+							<td><code>{ lines[len(lines)-1-i].ts.Format(time.DateTime) }</code></td>
+							<td><code>{ lines[len(lines)-1-i].F1 }</code></td>
+							<td><code>{ lines[len(lines)-1-i].F2 }</code></td>
+							<td><code>{ lines[len(lines)-1-i].Y1 }</code></td>
+							<td><code>{ lines[len(lines)-1-i].Y2 }</code></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
 templ listCSVdata(unit Unit) {
 	{{ lines, err := unit.readCSV() }}
-	<div><code>{unit.f.Name() } len(lines): { len(lines) }</code></div>
+	<div><code>{ unit.f.Name() } len(lines): { len(lines) }</code></div>
 	if err != nil {
 		<div class="table-wrapper" id="unit_table">
 			<div class="error">Failed to read CSV data: { err.Error() }</div>
@@ -137,14 +173,14 @@ templ Messages() {
 }
 
 templ UnitPage(ds State, line int, unit int, prevHref string, nextHref string) {
-	@UnitNavigation(prevHref, nextHref)	
-	<div class="panel" data-effect={ getApiUnit(line, unit) }>
-		<h1 id="mu">FlashApple Edge {ds.Cfg.Lines[line].Ort}</h1>
+	@UnitNavigation(prevHref, nextHref)
+	<div class="panel" data-effect={ composeAction("unit","",line, unit) }>
+		<h1 id="mu">FlashApple Edge { ds.Cfg.Lines[line].Ort }</h1>
 		<p>Übersicht der Messwert Betriebsdaten (Linie { line + 1 }, Unit ID { ds.Cfg.Lines[line].Id[unit] })</p>
-		
-		@listCSVdata(ds.Units[line][unit])
+		@TriggerControls(line, unit)
+		@Messages()
+		@listCSVdataAsArray(ds.Units[line][unit])
 	</div>
-	@Messages()
 }
 
 templ UnitNavigation(prevHref string, nextHref string) {
@@ -156,6 +192,18 @@ templ UnitNavigation(prevHref string, nextHref string) {
 	</div>
 }
 
-func getApiUnit(line int, unit int) string {
-	return fmt.Sprintf("/api/unit?line=%d&unit=%d", line, unit)
+func composeAction(subroutine string, query string, line int, unit int) string {
+	if query != "" {
+		query = "&" + query
+	}
+	return fmt.Sprintf("@get('/api/%s?line=%d&unit=%d%s')", subroutine, line, unit, query)
+}
+
+templ TriggerControls(line int, unit int) {
+	<div class="button-grid">
+		<button type="button" data-on:click={ composeAction("trigger", "trig=Autogain", line, unit) }>Autogain</button>
+		<button type="button" data-on:click={ composeAction("trigger", "trig=F_Messung", line, unit) }>F-Messung</button>
+		<button type="button" data-on:click={ composeAction("trigger", "trig=Y_Messung", line, unit) }>Y-Messung</button>
+		<button type="button" data-on:click={ composeAction("trigger", "trig=Reset", line, unit) }>Werkseinstellung</button>
+	</div>
 }
