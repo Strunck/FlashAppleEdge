@@ -1,11 +1,16 @@
 :root {
-			color-scheme: light;
-			--bg: #000000;
-			--card: #edebe8;						
-			--accent: #ffd700;
-			--accent-hover: #f77f00 ;
-			--text: #535251;
-            --radius: 4px;
+    color-scheme: light;
+    --bg: #000000;
+    --card: #edebe8;
+    --accent: #ffd700;
+    --accent-hover: #f77f00;
+    --text: #535251;
+    --radius: 4px;
+    --terminal-bg: #111318;
+    --terminal-border: #2c313a;
+    --terminal-glow: rgba(228, 205, 24, 0.18);
+    --uv-dunkel: #535251;
+    --uv-grau: #edebe8;
 }
 
 * {
@@ -26,9 +31,9 @@ body {
 }
 
 .panel {
-    background: var(--card);			
+    background: var(--card);
     border-radius: var(--radius);
-    padding: 24px;			
+    padding: 24px;
 }
 
 h1 {
@@ -48,7 +53,8 @@ p {
     margin-bottom: 24px;
 }
 
-button, a {
+button,
+a {
     border: none;
     border-radius: var(--radius);
     padding: 14px 18px;
@@ -72,8 +78,9 @@ a:hover {
 
 #messwerte {
     cursor: pointer;
-    
-}   
+
+}
+
 #messwerte:hover {
     font-weight: bold;
     color: var(--bg);
@@ -105,4 +112,26 @@ th {
 
 tbody tr:last-child td {
     border-bottom: none;
+}
+
+
+.terminal-box {
+    
+    width: min(42rem, 100%);
+    flex: 1;
+    min-height: 5em;
+    margin: 0.5rem auto 0;
+    padding: 0.3rem 2rem;
+    overflow-y: auto;
+    border: 1px solid var(--terminal-border);
+    border-radius: 0.5rem;
+    background:
+        var(--uv-dunkel);
+    color: var(--uv-grau);
+    font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: left;
+    white-space: pre-wrap;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);    
 }

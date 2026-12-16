@@ -164,8 +164,7 @@ templ cfgLine(l int, line Line, ds State) {
 }
 
 templ Messages() {
-	<div class="panel" data-effect="@get('/messages')">
-		<h3>Meldungen</h3>
+	<div class="terminal-box" data-effect="@get('/messages')">		
 		<code id="logmessages">
 			...status messages will appear here...
 		</code>
@@ -174,9 +173,9 @@ templ Messages() {
 
 templ UnitPage(ds State, line int, unit int, prevHref string, nextHref string) {
 	@UnitNavigation(prevHref, nextHref)
-	<div class="panel" data-effect={ composeAction("unit","",line, unit) }>
+	<div class="panel" data-effect={ composeAction("unit", "", line, unit) }>
 		<h1 id="mu">FlashApple Edge { ds.Cfg.Lines[line].Ort }</h1>
-		<p>Übersicht der Messwert Betriebsdaten (Linie { line + 1 }, Unit ID { ds.Cfg.Lines[line].Id[unit] })</p>
+		<p>Übersicht der Messwert Betriebsdaten <code>[Line{ line + 1 }] ID={ ds.Cfg.Lines[line].Id[unit] }</code></p>
 		@TriggerControls(line, unit)
 		@Messages()
 		@listCSVdataAsArray(ds.Units[line][unit])

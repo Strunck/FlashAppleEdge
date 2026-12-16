@@ -16,7 +16,8 @@ func HandleTrigger(ds State) http.Handler {
 		trig := query.Get("trig")
 
 		//DEBUG
-		fmt.Printf("Received trigger request: line=%s, unit=%s, trig=%s\n", line, unit, trig)
+		msg := fmt.Sprintf("Received trigger request: line=%s, unit=%s, trig=%s\n", line, unit, trig)
+		ds.publishMsg(msg, true)
 
 		ok, l, u, tt, errMsg := validateParams(ds.Cfg, line, unit, trig)
 
@@ -25,6 +26,7 @@ func HandleTrigger(ds State) http.Handler {
 			return
 		}
 		if err := ds.Units[l][u].Reg.Trig.Write(ds.Units[l][u].m, tt); err != nil {
+			ds.publishMsg(fmt.Sprintf("failed to trigger %s! Error: %v", trig, err), true)
 			http.Error(w, fmt.Sprintf("failed to write trigger: %v", err), http.StatusInternalServerError)
 			return
 		}
